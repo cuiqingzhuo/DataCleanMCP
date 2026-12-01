@@ -1,0 +1,7 @@
+order_id,order_date,amount,description
+00123,05/06/2026,12.30," New order "
+00123,05/06/2026,12.30,New order
+00200,18/06/2026,25.00,Wholesale
+00200,18/06/2026,27.00,Wholesale
+00300,21/06/2026,invalid,Manual check
+00400,24/06/2026,-5.00,=A1

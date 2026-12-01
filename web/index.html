@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>DataClean MCP</title>
+  <link rel="stylesheet" href="/static/styles.css">
+  <script type="module" src="/static/app.js"></script>
+</head>
+<body>
+  <header class="top">
+    <div class="shell bar">
+      <a class="brand" href="/">DataClean MCP</a>
+      <div class="account" id="account" hidden>
+        <span id="identity"></span>
+        <button class="quiet" id="logout" type="button">退出</button>
+      </div>
+    </div>
+  </header>
+  <main class="shell">
+    <section id="signin" class="card narrow" hidden>
+      <h1>登录工作台</h1>
+      <form id="dev-login" hidden>
+        <label for="token">网页登录凭证</label>
+        <input id="token" type="password" required autocomplete="off">
+        <button type="submit">登录</button>
+      </form>
+      <a class="button" id="oidc-login" href="/auth/login" hidden>通过身份提供方登录</a>
+    </section>
+    <section id="home" hidden>
+      <h1>数据清洗工作台</h1>
+      <div class="grid">
+        <article class="card">
+          <h2>上传数据</h2>
+          <form id="upload-form">
+            <label for="file">CSV 或 XLSX 文件</label>
+            <input id="file" type="file" accept=".csv,.xlsx" required>
+            <div class="field-pair" id="csv-options">
+              <div><label for="encoding">编码</label>
+                <select id="encoding"><option>utf-8-sig</option><option>utf-8</option><option>gb18030</option></select></div>
+              <div><label for="delimiter">分隔符</label>
+                <select id="delimiter"><option value=",">逗号</option><option value=";">分号</option><option value="tab">制表符</option><option value="|">竖线</option></select></div>
+            </div>
+            <div id="sheet-field" hidden>
+              <label for="sheet">工作表名称</label>
+              <input id="sheet" maxlength="128" placeholder="文件含多张表时必填">
+            </div>
+            <button id="upload-button" type="submit">上传并校验</button>
+          </form>
+        </article>
+        <article class="card">
+          <h2>查询作业</h2>
+          <form id="job-form">
+            <label for="job-id">作业 ID</label>
+            <input id="job-id" required maxlength="36" autocomplete="off">
+            <button type="submit" class="quiet">查询</button>
+          </form>
+          <div id="job-info" aria-live="polite"></div>
+          <button id="cancel" class="quiet" type="button" hidden>取消作业</button>
+        </article>
+      </div>
+    </section>
+    <section id="review" hidden>
+      <h1>复核清洗计划</h1>
+      <div class="grid">
+        <article class="card">
+          <h2>预计影响</h2>
+          <dl id="impact"></dl>
+          <p id="review-state" aria-live="polite"></p>
+          <button id="confirm" type="button" hidden>确认此计划</button>
+        </article>
+        <article class="card">
+          <h2>规则与验收门槛</h2>
+          <pre id="configuration"></pre>
+        </article>
+      </div>
+      <article class="card samples">
+        <h2>受影响的源行</h2>
+        <pre id="examples"></pre>
+      </article>
+    </section>
+    <section id="download" class="card narrow" hidden>
+      <h1 id="download-title">下载产物</h1>
+      <p>下载按钮会为当前身份申请一个临时链接。</p>
+      <button id="download-button" type="button">下载</button>
+    </section>
+    <p id="notice" class="notice" role="status" hidden></p>
+  </main>
+</body>
+</html>

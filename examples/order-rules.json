@@ -1,0 +1,19 @@
+{
+  "rules": [
+    {"op": "trim", "columns": ["description"]},
+    {"op": "normalize_nulls", "columns": ["amount", "order_date"]},
+    {"op": "parse_decimal", "column": "amount", "scale": 2},
+    {"op": "parse_date", "column": "order_date", "format": "%d/%m/%Y"},
+    {"op": "deduplicate", "keys": ["order_id"], "conflict": "keep_first"}
+  ],
+  "quality": {
+    "version": "orders-v1",
+    "min_rows": 4,
+    "max_reviews": 3,
+    "checks": [
+      {"check": "not_null", "columns": ["order_id", "order_date"]},
+      {"check": "unique", "columns": ["order_id"]},
+      {"check": "regex", "columns": ["order_id"], "pattern": "[0-9]{5}"}
+    ]
+  }
+}

@@ -1,0 +1,45 @@
+:root {
+  font-family: "Inter", "Microsoft YaHei", system-ui, sans-serif;
+  color: #182634;
+  background: #f0f4f7;
+  color-scheme: light;
+  line-height: 1.55;
+  font-synthesis: none;
+}
+* { box-sizing: border-box; }
+body { margin: 0; }
+[hidden] { display: none !important; }
+.shell { width: min(1100px, calc(100% - 40px)); margin-inline: auto; }
+.top { background: #fff; border-bottom: 1px solid #dbe3eb; }
+.bar, .account, .links { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+.bar { justify-content: space-between; min-height: 66px; }
+.brand { font-weight: 750; color: #173749; text-decoration: none; letter-spacing: -.02em; }
+main { padding-block: 50px; }
+h1 { margin: 0 0 25px; font-size: clamp(1.7rem, 5vw, 2.45rem); line-height: 1.2; letter-spacing: -.04em; }
+h2 { margin: 0 0 22px; font-size: 1.13rem; }
+.grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; align-items: start; }
+.card { padding: 25px; border: 1px solid #dbe3eb; border-radius: 14px; background: #fff; }
+.narrow { max-width: 520px; }
+.samples { margin-top: 20px; }
+form { display: grid; gap: 8px; }
+label { display: block; font-weight: 600; font-size: .9rem; }
+input, select { width: 100%; border: 1px solid #bccad7; border-radius: 7px; padding: 10px 11px; font: inherit; color: inherit; background: #fff; }
+.field-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.field-pair label, #sheet-field label { margin-bottom: 5px; }
+button, .button { display: inline-block; width: fit-content; border: 1px solid transparent; border-radius: 8px; background: #176556; color: #fff; font: inherit; font-weight: 650; padding: 8px 16px; cursor: pointer; text-decoration: none; }
+form button { margin-top: 9px; }
+button:disabled { opacity: .55; cursor: wait; }
+.quiet { background: #eaf1f4; border-color: #d3e2e8; color: #1d4656; }
+a { color: #176556; }
+:focus-visible { outline: 3px solid #0d766bb0; outline-offset: 3px; }
+dl { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 8px 15px; }
+dd { margin: 0; overflow-wrap: anywhere; }
+dt, .account { color: #516675; }
+pre { margin: 0; padding: 14px; border-radius: 8px; background: #edf3f6; max-height: 460px; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; }
+.notice { margin-top: 20px; padding: 13px 16px; border-radius: 8px; background: #dff1e8; color: #174b3e; }
+.notice.error { background: #f8e9e6; color: #852b22; }
+#cancel { margin-top: 10px; }
+@media (max-width: 680px) {
+  .grid { grid-template-columns: 1fr; }
+  main { padding-block: 30px; }
+}

@@ -1,0 +1,4929 @@
+{
+  "toolErrorSchema": {
+    "additionalProperties": false,
+    "properties": {
+      "code": {
+        "title": "Code",
+        "type": "string"
+      },
+      "message": {
+        "title": "Message",
+        "type": "string"
+      },
+      "retryable": {
+        "title": "Retryable",
+        "type": "boolean"
+      },
+      "field": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "title": "Field"
+      }
+    },
+    "required": [
+      "code",
+      "message",
+      "retryable",
+      "field"
+    ],
+    "title": "ErrorOutput",
+    "type": "object"
+  },
+  "tools": [
+    {
+      "name": "begin_upload",
+      "description": "申请 CSV 或 XLSX 文件的短时上传入口。",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "filename": {
+            "maxLength": 255,
+            "minLength": 1,
+            "title": "Filename",
+            "type": "string"
+          },
+          "size": {
+            "minimum": 1,
+            "title": "Size",
+            "type": "integer"
+          },
+          "format": {
+            "enum": [
+              "csv",
+              "xlsx"
+            ],
+            "title": "Format",
+            "type": "string"
+          },
+          "sha256": {
+            "anyOf": [
+              {
+                "pattern": "^[0-9a-fA-F]{64}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Sha256"
+          }
+        },
+        "required": [
+          "filename",
+          "size",
+          "format"
+        ],
+        "title": "BeginUpload",
+        "type": "object"
+      },
+      "outputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "upload_id": {
+            "format": "uuid",
+            "title": "Upload Id",
+            "type": "string"
+          },
+          "upload_url": {
+            "title": "Upload Url",
+            "type": "string"
+          },
+          "upload_headers": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Upload Headers",
+            "type": "object"
+          },
+          "allowed_size": {
+            "title": "Allowed Size",
+            "type": "integer"
+          },
+          "expires_at": {
+            "title": "Expires At",
+            "type": "number"
+          }
+        },
+        "required": [
+          "upload_id",
+          "upload_url",
+          "upload_headers",
+          "allowed_size",
+          "expires_at"
+        ],
+        "title": "UploadOutput",
+        "type": "object"
+      }
+    },
+    {
+      "name": "finish_upload",
+      "description": "登记上传校验作业。XLSX 含多个工作表时指定 sheet。",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "upload_id": {
+            "format": "uuid",
+            "title": "Upload Id",
+            "type": "string"
+          },
+          "sheet": {
+            "anyOf": [
+              {
+                "maxLength": 128,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Sheet"
+          },
+          "encoding": {
+            "default": "utf-8-sig",
+            "enum": [
+              "utf-8",
+              "utf-8-sig",
+              "gb18030"
+            ],
+            "title": "Encoding",
+            "type": "string"
+          },
+          "delimiter": {
+            "default": ",",
+            "enum": [
+              ",",
+              ";",
+              "\t",
+              "|"
+            ],
+            "title": "Delimiter",
+            "type": "string"
+          }
+        },
+        "required": [
+          "upload_id"
+        ],
+        "title": "FinishUpload",
+        "type": "object"
+      },
+      "outputSchema": {
+        "$defs": {
+          "ErrorOutput": {
+            "additionalProperties": false,
+            "properties": {
+              "code": {
+                "title": "Code",
+                "type": "string"
+              },
+              "message": {
+                "title": "Message",
+                "type": "string"
+              },
+              "retryable": {
+                "title": "Retryable",
+                "type": "boolean"
+              },
+              "field": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Field"
+              }
+            },
+            "required": [
+              "code",
+              "message",
+              "retryable",
+              "field"
+            ],
+            "title": "ErrorOutput",
+            "type": "object"
+          },
+          "IngestResult": {
+            "additionalProperties": false,
+            "properties": {
+              "dataset_id": {
+                "format": "uuid",
+                "title": "Dataset Id",
+                "type": "string"
+              },
+              "version_id": {
+                "format": "uuid",
+                "title": "Version Id",
+                "type": "string"
+              },
+              "rows": {
+                "title": "Rows",
+                "type": "integer"
+              },
+              "columns": {
+                "items": {
+                  "type": "string"
+                },
+                "title": "Columns",
+                "type": "array"
+              },
+              "sha256": {
+                "pattern": "^[0-9a-fA-F]{64}$",
+                "title": "Sha256",
+                "type": "string"
+              }
+            },
+            "required": [
+              "dataset_id",
+              "version_id",
+              "rows",
+              "columns",
+              "sha256"
+            ],
+            "title": "IngestResult",
+            "type": "object"
+          }
+        },
+        "additionalProperties": false,
+        "properties": {
+          "job_id": {
+            "format": "uuid",
+            "title": "Job Id",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "queued",
+              "running",
+              "cancel_requested",
+              "succeeded",
+              "rejected",
+              "failed",
+              "cancelled"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "stage": {
+            "title": "Stage",
+            "type": "string"
+          },
+          "operation": {
+            "enum": [
+              "ingest",
+              "profile",
+              "plan",
+              "clean",
+              "export"
+            ],
+            "title": "Operation",
+            "type": "string"
+          },
+          "updated_at": {
+            "title": "Updated At",
+            "type": "number"
+          },
+          "attempt": {
+            "title": "Attempt",
+            "type": "integer"
+          },
+          "trace_id": {
+            "title": "Trace Id",
+            "type": "string"
+          },
+          "result_version_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Result Version Id"
+          },
+          "result": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/IngestResult"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "error": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/ErrorOutput"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "job_id",
+          "status",
+          "stage",
+          "operation",
+          "updated_at",
+          "attempt",
+          "trace_id",
+          "result_version_id",
+          "result",
+          "error"
+        ],
+        "title": "JobOutput[IngestResult]",
+        "type": "object"
+      }
+    },
+    {
+      "name": "profile_data",
+      "description": "对指定数据版本运行脱敏体检。",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "dataset_id": {
+            "format": "uuid",
+            "title": "Dataset Id",
+            "type": "string"
+          },
+          "version_id": {
+            "format": "uuid",
+            "title": "Version Id",
+            "type": "string"
+          },
+          "sample_size": {
+            "default": 1000,
+            "maximum": 20000,
+            "minimum": 1,
+            "title": "Sample Size",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "dataset_id",
+          "version_id"
+        ],
+        "title": "Profile",
+        "type": "object"
+      },
+      "outputSchema": {
+        "$defs": {
+          "ColumnProfile": {
+            "additionalProperties": false,
+            "properties": {
+              "name": {
+                "title": "Name",
+                "type": "string"
+              },
+              "candidate": {
+                "title": "Candidate",
+                "type": "string"
+              },
+              "null_like": {
+                "title": "Null Like",
+                "type": "integer"
+              },
+              "ambiguous_dates": {
+                "title": "Ambiguous Dates",
+                "type": "integer"
+              },
+              "leading_zero": {
+                "title": "Leading Zero",
+                "type": "integer"
+              }
+            },
+            "required": [
+              "name",
+              "candidate",
+              "null_like",
+              "ambiguous_dates",
+              "leading_zero"
+            ],
+            "title": "ColumnProfile",
+            "type": "object"
+          },
+          "ErrorOutput": {
+            "additionalProperties": false,
+            "properties": {
+              "code": {
+                "title": "Code",
+                "type": "string"
+              },
+              "message": {
+                "title": "Message",
+                "type": "string"
+              },
+              "retryable": {
+                "title": "Retryable",
+                "type": "boolean"
+              },
+              "field": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Field"
+              }
+            },
+            "required": [
+              "code",
+              "message",
+              "retryable",
+              "field"
+            ],
+            "title": "ErrorOutput",
+            "type": "object"
+          },
+          "ProfileResult": {
+            "additionalProperties": false,
+            "properties": {
+              "dataset_id": {
+                "format": "uuid",
+                "title": "Dataset Id",
+                "type": "string"
+              },
+              "version_id": {
+                "format": "uuid",
+                "title": "Version Id",
+                "type": "string"
+              },
+              "sample_method": {
+                "const": "first_rows",
+                "title": "Sample Method",
+                "type": "string"
+              },
+              "sample_size": {
+                "title": "Sample Size",
+                "type": "integer"
+              },
+              "source_rows": {
+                "title": "Source Rows",
+                "type": "integer"
+              },
+              "columns": {
+                "items": {
+                  "$ref": "#/$defs/ColumnProfile"
+                },
+                "title": "Columns",
+                "type": "array"
+              },
+              "duplicate_groups": {
+                "title": "Duplicate Groups",
+                "type": "integer"
+              },
+              "duplicate_rows": {
+                "title": "Duplicate Rows",
+                "type": "integer"
+              },
+              "examples": {
+                "items": {
+                  "additionalProperties": {
+                    "anyOf": [
+                      {
+                        "type": "integer"
+                      },
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "type": "object"
+                },
+                "title": "Examples",
+                "type": "array"
+              }
+            },
+            "required": [
+              "dataset_id",
+              "version_id",
+              "sample_method",
+              "sample_size",
+              "source_rows",
+              "columns",
+              "duplicate_groups",
+              "duplicate_rows",
+              "examples"
+            ],
+            "title": "ProfileResult",
+            "type": "object"
+          }
+        },
+        "additionalProperties": false,
+        "properties": {
+          "job_id": {
+            "format": "uuid",
+            "title": "Job Id",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "queued",
+              "running",
+              "cancel_requested",
+              "succeeded",
+              "rejected",
+              "failed",
+              "cancelled"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "stage": {
+            "title": "Stage",
+            "type": "string"
+          },
+          "operation": {
+            "enum": [
+              "ingest",
+              "profile",
+              "plan",
+              "clean",
+              "export"
+            ],
+            "title": "Operation",
+            "type": "string"
+          },
+          "updated_at": {
+            "title": "Updated At",
+            "type": "number"
+          },
+          "attempt": {
+            "title": "Attempt",
+            "type": "integer"
+          },
+          "trace_id": {
+            "title": "Trace Id",
+            "type": "string"
+          },
+          "result_version_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Result Version Id"
+          },
+          "result": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/ProfileResult"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "error": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/ErrorOutput"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "job_id",
+          "status",
+          "stage",
+          "operation",
+          "updated_at",
+          "attempt",
+          "trace_id",
+          "result_version_id",
+          "result",
+          "error"
+        ],
+        "title": "JobOutput[ProfileResult]",
+        "type": "object"
+      }
+    },
+    {
+      "name": "plan_cleaning",
+      "description": "对指定版本和规则运行全量清洗预览。",
+      "inputSchema": {
+        "$defs": {
+          "Deduplicate": {
+            "additionalProperties": false,
+            "properties": {
+              "op": {
+                "const": "deduplicate",
+                "title": "Op",
+                "type": "string"
+              },
+              "keys": {
+                "items": {
+                  "maxLength": 128,
+                  "minLength": 1,
+                  "type": "string"
+                },
+                "maxItems": 32,
+                "minItems": 1,
+                "title": "Keys",
+                "type": "array"
+              },
+              "conflict": {
+                "enum": [
+                  "keep_first",
+                  "keep_last",
+                  "review"
+                ],
+                "title": "Conflict",
+                "type": "string"
+              }
+            },
+            "required": [
+              "op",
+              "keys",
+              "conflict"
+            ],
+            "title": "Deduplicate",
+            "type": "object"
+          },
+          "Filter": {
+            "additionalProperties": false,
+            "properties": {
+              "op": {
+                "const": "filter",
+                "title": "Op",
+                "type": "string"
+              },
+              "column": {
+                "maxLength": 128,
+                "minLength": 1,
+                "title": "Column",
+                "type": "string"
+              },
+              "operator": {
+                "enum": [
+                  "eq",
+                  "ne",
+                  "lt",
+                  "lte",
+                  "gt",
+                  "gte",
+                  "is_null",
+                  "not_null"
+                ],
+                "title": "Operator",
+                "type": "string"
+              },
+              "value": {
+                "anyOf": [
+                  {
+                    "maxLength": 1024,
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Value"
+              }
+            },
+            "required": [
+              "op",
+              "column",
+              "operator"
+            ],
+            "title": "Filter",
+            "type": "object"
+          },
+          "NormalizeNulls": {
+            "additionalProperties": false,
+            "properties": {
+              "op": {
+                "const": "normalize_nulls",
+                "title": "Op",
+                "type": "string"
+              },
+              "columns": {
+                "items": {
+                  "maxLength": 128,
+                  "minLength": 1,
+                  "type": "string"
+                },
+                "maxItems": 32,
+                "minItems": 1,
+                "title": "Columns",
+                "type": "array"
+              },
+              "values": {
+                "items": {
+                  "maxLength": 128,
+                  "type": "string"
+                },
+                "maxItems": 32,
+                "title": "Values",
+                "type": "array"
+              }
+            },
+            "required": [
+              "op",
+              "columns"
+            ],
+            "title": "NormalizeNulls",
+            "type": "object"
+          },
+          "ParseDate": {
+            "additionalProperties": false,
+            "properties": {
+              "op": {
+                "const": "parse_date",
+                "title": "Op",
+                "type": "string"
+              },
+              "column": {
+                "maxLength": 128,
+                "minLength": 1,
+                "title": "Column",
+                "type": "string"
+              },
+              "format": {
+                "enum": [
+                  "%Y-%m-%d",
+                  "%Y/%m/%d",
+                  "%d/%m/%Y",
+                  "%m/%d/%Y"
+                ],
+                "title": "Format",
+                "type": "string"
+              }
+            },
+            "required": [
+              "op",
+              "column",
+              "format"
+            ],
+            "title": "ParseDate",
+            "type": "object"
+          },
+          "ParseDecimal": {
+            "additionalProperties": false,
+            "properties": {
+              "op": {
+                "const": "parse_decimal",
+                "title": "Op",
+                "type": "string"
+              },
+              "column": {
+                "maxLength": 128,
+                "minLength": 1,
+                "title": "Column",
+                "type": "string"
+              },
+              "scale": {
+                "default": 2,
+                "maximum": 12,
+                "minimum": 0,
+                "title": "Scale",
+                "type": "integer"
+              },
+              "decimal_separator": {
+                "default": ".",
+                "enum": [
+                  ".",
+                  ","
+                ],
+                "title": "Decimal Separator",
+                "type": "string"
+              }
+            },
+            "required": [
+              "op",
+              "column"
+            ],
+            "title": "ParseDecimal",
+            "type": "object"
+          },
+          "ParseInteger": {
+            "additionalProperties": false,
+            "properties": {
+              "op": {
+                "const": "parse_integer",
+                "title": "Op",
+                "type": "string"
+              },
+              "column": {
+                "maxLength": 128,
+                "minLength": 1,
+                "title": "Column",
+                "type": "string"
+              }
+            },
+            "required": [
+              "op",
+              "column"
+            ],
+            "title": "ParseInteger",
+            "type": "object"
+          },
+          "Quality": {
+            "additionalProperties": false,
+            "properties": {
+              "version": {
+                "default": "1",
+                "maxLength": 64,
+                "minLength": 1,
+                "title": "Version",
+                "type": "string"
+              },
+              "max_reviews": {
+                "default": 0,
+                "minimum": 0,
+                "title": "Max Reviews",
+                "type": "integer"
+              },
+              "min_rows": {
+                "default": 1,
+                "minimum": 0,
+                "title": "Min Rows",
+                "type": "integer"
+              },
+              "checks": {
+                "items": {
+                  "$ref": "#/$defs/QualityCheck"
+                },
+                "maxItems": 32,
+                "title": "Checks",
+                "type": "array"
+              }
+            },
+            "title": "Quality",
+            "type": "object"
+          },
+          "QualityCheck": {
+            "additionalProperties": false,
+            "properties": {
+              "check": {
+                "enum": [
+                  "not_null",
+                  "unique",
+                  "regex",
+                  "range"
+                ],
+                "title": "Check",
+                "type": "string"
+              },
+              "columns": {
+                "items": {
+                  "maxLength": 128,
+                  "minLength": 1,
+                  "type": "string"
+                },
+                "maxItems": 32,
+                "minItems": 1,
+                "title": "Columns",
+                "type": "array"
+              },
+              "severity": {
+                "default": "block",
+                "enum": [
+                  "block",
+                  "review"
+                ],
+                "title": "Severity",
+                "type": "string"
+              },
+              "pattern": {
+                "anyOf": [
+                  {
+                    "maxLength": 128,
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Pattern"
+              },
+              "minimum": {
+                "anyOf": [
+                  {
+                    "maxLength": 64,
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Minimum"
+              },
+              "maximum": {
+                "anyOf": [
+                  {
+                    "maxLength": 64,
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Maximum"
+              }
+            },
+            "required": [
+              "check",
+              "columns"
+            ],
+            "title": "QualityCheck",
+            "type": "object"
+          },
+          "Trim": {
+            "additionalProperties": false,
+            "properties": {
+              "op": {
+                "const": "trim",
+                "title": "Op",
+                "type": "string"
+              },
+              "columns": {
+                "items": {
+                  "maxLength": 128,
+                  "minLength": 1,
+                  "type": "string"
+                },
+                "maxItems": 32,
+                "minItems": 1,
+                "title": "Columns",
+                "type": "array"
+              }
+            },
+            "required": [
+              "op",
+              "columns"
+            ],
+            "title": "Trim",
+            "type": "object"
+          }
+        },
+        "additionalProperties": false,
+        "properties": {
+          "dataset_id": {
+            "format": "uuid",
+            "title": "Dataset Id",
+            "type": "string"
+          },
+          "version_id": {
+            "format": "uuid",
+            "title": "Version Id",
+            "type": "string"
+          },
+          "rules": {
+            "items": {
+              "discriminator": {
+                "mapping": {
+                  "deduplicate": "#/$defs/Deduplicate",
+                  "filter": "#/$defs/Filter",
+                  "normalize_nulls": "#/$defs/NormalizeNulls",
+                  "parse_date": "#/$defs/ParseDate",
+                  "parse_decimal": "#/$defs/ParseDecimal",
+                  "parse_integer": "#/$defs/ParseInteger",
+                  "trim": "#/$defs/Trim"
+                },
+                "propertyName": "op"
+              },
+              "oneOf": [
+                {
+                  "$ref": "#/$defs/Trim"
+                },
+                {
+                  "$ref": "#/$defs/NormalizeNulls"
+                },
+                {
+                  "$ref": "#/$defs/ParseDecimal"
+                },
+                {
+                  "$ref": "#/$defs/ParseDate"
+                },
+                {
+                  "$ref": "#/$defs/ParseInteger"
+                },
+                {
+                  "$ref": "#/$defs/Deduplicate"
+                },
+                {
+                  "$ref": "#/$defs/Filter"
+                }
+              ]
+            },
+            "maxItems": 32,
+            "minItems": 1,
+            "title": "Rules",
+            "type": "array"
+          },
+          "quality": {
+            "$ref": "#/$defs/Quality"
+          }
+        },
+        "required": [
+          "dataset_id",
+          "version_id",
+          "rules"
+        ],
+        "title": "Plan",
+        "type": "object"
+      },
+      "outputSchema": {
+        "$defs": {
+          "Configuration": {
+            "additionalProperties": false,
+            "properties": {
+              "rules": {
+                "items": {
+                  "discriminator": {
+                    "mapping": {
+                      "deduplicate": "#/$defs/Deduplicate",
+                      "filter": "#/$defs/Filter",
+                      "normalize_nulls": "#/$defs/NormalizeNulls",
+                      "parse_date": "#/$defs/ParseDate",
+                      "parse_decimal": "#/$defs/ParseDecimal",
+                      "parse_integer": "#/$defs/ParseInteger",
+                      "trim": "#/$defs/Trim"
+                    },
+                    "propertyName": "op"
+                  },
+                  "oneOf": [
+                    {
+                      "$ref": "#/$defs/Trim"
+                    },
+                    {
+                      "$ref": "#/$defs/NormalizeNulls"
+                    },
+                    {
+                      "$ref": "#/$defs/ParseDecimal"
+                    },
+                    {
+                      "$ref": "#/$defs/ParseDate"
+                    },
+                    {
+                      "$ref": "#/$defs/ParseInteger"
+                    },
+                    {
+                      "$ref": "#/$defs/Deduplicate"
+                    },
+                    {
+                      "$ref": "#/$defs/Filter"
+                    }
+                  ]
+                },
+                "title": "Rules",
+                "type": "array"
+              },
+              "quality": {
+                "$ref": "#/$defs/Quality"
+              }
+            },
+            "required": [
+              "rules",
+              "quality"
+            ],
+            "title": "Configuration",
+            "type": "object"
+          },
+          "Deduplicate": {
+            "additionalProperties": false,
+            "properties": {
+              "op": {
+                "const": "deduplicate",
+                "title": "Op",
+                "type": "string"
+              },
+              "keys": {
+                "items": {
+                  "maxLength": 128,
+                  "minLength": 1,
+                  "type": "string"
+                },
+                "maxItems": 32,
+                "minItems": 1,
+                "title": "Keys",
+                "type": "array"
+              },
+              "conflict": {
+                "enum": [
+                  "keep_first",
+                  "keep_last",
+                  "review"
+                ],
+                "title": "Conflict",
+                "type": "string"
+              }
+            },
+            "required": [
+              "op",
+              "keys",
+              "conflict"
+            ],
+            "title": "Deduplicate",
+            "type": "object"
+          },
+          "ErrorOutput": {
+            "additionalProperties": false,
+            "properties": {
+              "code": {
+                "title": "Code",
+                "type": "string"
+              },
+              "message": {
+                "title": "Message",
+                "type": "string"
+              },
+              "retryable": {
+                "title": "Retryable",
+                "type": "boolean"
+              },
+              "field": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Field"
+              }
+            },
+            "required": [
+              "code",
+              "message",
+              "retryable",
+              "field"
+            ],
+            "title": "ErrorOutput",
+            "type": "object"
+          },
+          "Filter": {
+            "additionalProperties": false,
+            "properties": {
+              "op": {
+                "const": "filter",
+                "title": "Op",
+                "type": "string"
+              },
+              "column": {
+                "maxLength": 128,
+                "minLength": 1,
+                "title": "Column",
+                "type": "string"
+              },
+              "operator": {
+                "enum": [
+                  "eq",
+                  "ne",
+                  "lt",
+                  "lte",
+                  "gt",
+                  "gte",
+                  "is_null",
+                  "not_null"
+                ],
+                "title": "Operator",
+                "type": "string"
+              },
+              "value": {
+                "anyOf": [
+                  {
+                    "maxLength": 1024,
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Value"
+              }
+            },
+            "required": [
+              "op",
+              "column",
+              "operator"
+            ],
+            "title": "Filter",
+            "type": "object"
+          },
+          "Impact": {
+            "additionalProperties": false,
+            "properties": {
+              "engine_version": {
+                "title": "Engine Version",
+                "type": "string"
+              },
+              "ruleset_version": {
+                "title": "Ruleset Version",
+                "type": "string"
+              },
+              "rows_before": {
+                "title": "Rows Before",
+                "type": "integer"
+              },
+              "rows": {
+                "title": "Rows",
+                "type": "integer"
+              },
+              "dropped": {
+                "title": "Dropped",
+                "type": "integer"
+              },
+              "reviews": {
+                "title": "Reviews",
+                "type": "integer"
+              },
+              "blocking": {
+                "additionalProperties": {
+                  "type": "integer"
+                },
+                "title": "Blocking",
+                "type": "object"
+              },
+              "passed": {
+                "title": "Passed",
+                "type": "boolean"
+              },
+              "rule_hits": {
+                "additionalProperties": {
+                  "type": "integer"
+                },
+                "title": "Rule Hits",
+                "type": "object"
+              },
+              "examples": {
+                "items": {
+                  "$ref": "#/$defs/ImpactEvent"
+                },
+                "title": "Examples",
+                "type": "array"
+              },
+              "dropped_examples": {
+                "items": {
+                  "$ref": "#/$defs/ImpactEvent"
+                },
+                "title": "Dropped Examples",
+                "type": "array"
+              },
+              "review_examples": {
+                "items": {
+                  "$ref": "#/$defs/ImpactEvent"
+                },
+                "title": "Review Examples",
+                "type": "array"
+              },
+              "impact_digest": {
+                "pattern": "^[0-9a-fA-F]{64}$",
+                "title": "Impact Digest",
+                "type": "string"
+              },
+              "csv_formula_escape": {
+                "title": "Csv Formula Escape",
+                "type": "string"
+              }
+            },
+            "required": [
+              "engine_version",
+              "ruleset_version",
+              "rows_before",
+              "rows",
+              "dropped",
+              "reviews",
+              "blocking",
+              "passed",
+              "rule_hits",
+              "examples",
+              "dropped_examples",
+              "review_examples",
+              "impact_digest",
+              "csv_formula_escape"
+            ],
+            "title": "Impact",
+            "type": "object"
+          },
+          "ImpactEvent": {
+            "additionalProperties": false,
+            "properties": {
+              "step": {
+                "title": "Step",
+                "type": "string"
+              },
+              "event": {
+                "enum": [
+                  "changed",
+                  "dropped",
+                  "review",
+                  "blocked"
+                ],
+                "title": "Event",
+                "type": "string"
+              },
+              "source_row": {
+                "title": "Source Row",
+                "type": "integer"
+              },
+              "column": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Column"
+              },
+              "columns": {
+                "anyOf": [
+                  {
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Columns"
+              },
+              "reason": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Reason"
+              },
+              "kept_source_row": {
+                "anyOf": [
+                  {
+                    "type": "integer"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Kept Source Row"
+              }
+            },
+            "required": [
+              "step",
+              "event",
+              "source_row"
+            ],
+            "title": "ImpactEvent",
+            "type": "object"
+          },
+          "NormalizeNulls": {
+            "additionalProperties": false,
+            "properties": {
+              "op": {
+                "const": "normalize_nulls",
+                "title": "Op",
+                "type": "string"
+              },
+              "columns": {
+                "items": {
+                  "maxLength": 128,
+                  "minLength": 1,
+                  "type": "string"
+                },
+                "maxItems": 32,
+                "minItems": 1,
+                "title": "Columns",
+                "type": "array"
+              },
+              "values": {
+                "items": {
+                  "maxLength": 128,
+                  "type": "string"
+                },
+                "maxItems": 32,
+                "title": "Values",
+                "type": "array"
+              }
+            },
+            "required": [
+              "op",
+              "columns"
+            ],
+            "title": "NormalizeNulls",
+            "type": "object"
+          },
+          "ParseDate": {
+            "additionalProperties": false,
+            "properties": {
+              "op": {
+                "const": "parse_date",
+                "title": "Op",
+                "type": "string"
+              },
+              "column": {
+                "maxLength": 128,
+                "minLength": 1,
+                "title": "Column",
+                "type": "string"
+              },
+              "format": {
+                "enum": [
+                  "%Y-%m-%d",
+                  "%Y/%m/%d",
+                  "%d/%m/%Y",
+                  "%m/%d/%Y"
+                ],
+                "title": "Format",
+                "type": "string"
+              }
+            },
+            "required": [
+              "op",
+              "column",
+              "format"
+            ],
+            "title": "ParseDate",
+            "type": "object"
+          },
+          "ParseDecimal": {
+            "additionalProperties": false,
+            "properties": {
+              "op": {
+                "const": "parse_decimal",
+                "title": "Op",
+                "type": "string"
+              },
+              "column": {
+                "maxLength": 128,
+                "minLength": 1,
+                "title": "Column",
+                "type": "string"
+              },
+              "scale": {
+                "default": 2,
+                "maximum": 12,
+                "minimum": 0,
+                "title": "Scale",
+                "type": "integer"
+              },
+              "decimal_separator": {
+                "default": ".",
+                "enum": [
+                  ".",
+                  ","
+                ],
+                "title": "Decimal Separator",
+                "type": "string"
+              }
+            },
+            "required": [
+              "op",
+              "column"
+            ],
+            "title": "ParseDecimal",
+            "type": "object"
+          },
+          "ParseInteger": {
+            "additionalProperties": false,
+            "properties": {
+              "op": {
+                "const": "parse_integer",
+                "title": "Op",
+                "type": "string"
+              },
+              "column": {
+                "maxLength": 128,
+                "minLength": 1,
+                "title": "Column",
+                "type": "string"
+              }
+            },
+            "required": [
+              "op",
+              "column"
+            ],
+            "title": "ParseInteger",
+            "type": "object"
+          },
+          "PlanResult": {
+            "additionalProperties": false,
+            "properties": {
+              "plan_id": {
+                "format": "uuid",
+                "title": "Plan Id",
+                "type": "string"
+              },
+              "dataset_id": {
+                "format": "uuid",
+                "title": "Dataset Id",
+                "type": "string"
+              },
+              "version_id": {
+                "format": "uuid",
+                "title": "Version Id",
+                "type": "string"
+              },
+              "rules_digest": {
+                "pattern": "^[0-9a-fA-F]{64}$",
+                "title": "Rules Digest",
+                "type": "string"
+              },
+              "engine_version": {
+                "title": "Engine Version",
+                "type": "string"
+              },
+              "configuration": {
+                "$ref": "#/$defs/Configuration"
+              },
+              "preview": {
+                "$ref": "#/$defs/Impact"
+              },
+              "review_required": {
+                "title": "Review Required",
+                "type": "boolean"
+              },
+              "confirmed_by": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Confirmed By"
+              },
+              "confirmed_at": {
+                "anyOf": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Confirmed At"
+              },
+              "review_url": {
+                "title": "Review Url",
+                "type": "string"
+              }
+            },
+            "required": [
+              "plan_id",
+              "dataset_id",
+              "version_id",
+              "rules_digest",
+              "engine_version",
+              "configuration",
+              "preview",
+              "review_required",
+              "confirmed_by",
+              "confirmed_at",
+              "review_url"
+            ],
+            "title": "PlanResult",
+            "type": "object"
+          },
+          "Quality": {
+            "additionalProperties": false,
+            "properties": {
+              "version": {
+                "default": "1",
+                "maxLength": 64,
+                "minLength": 1,
+                "title": "Version",
+                "type": "string"
+              },
+              "max_reviews": {
+                "default": 0,
+                "minimum": 0,
+                "title": "Max Reviews",
+                "type": "integer"
+              },
+              "min_rows": {
+                "default": 1,
+                "minimum": 0,
+                "title": "Min Rows",
+                "type": "integer"
+              },
+              "checks": {
+                "items": {
+                  "$ref": "#/$defs/QualityCheck"
+                },
+                "maxItems": 32,
+                "title": "Checks",
+                "type": "array"
+              }
+            },
+            "title": "Quality",
+            "type": "object"
+          },
+          "QualityCheck": {
+            "additionalProperties": false,
+            "properties": {
+              "check": {
+                "enum": [
+                  "not_null",
+                  "unique",
+                  "regex",
+                  "range"
+                ],
+                "title": "Check",
+                "type": "string"
+              },
+              "columns": {
+                "items": {
+                  "maxLength": 128,
+                  "minLength": 1,
+                  "type": "string"
+                },
+                "maxItems": 32,
+                "minItems": 1,
+                "title": "Columns",
+                "type": "array"
+              },
+              "severity": {
+                "default": "block",
+                "enum": [
+                  "block",
+                  "review"
+                ],
+                "title": "Severity",
+                "type": "string"
+              },
+              "pattern": {
+                "anyOf": [
+                  {
+                    "maxLength": 128,
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Pattern"
+              },
+              "minimum": {
+                "anyOf": [
+                  {
+                    "maxLength": 64,
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Minimum"
+              },
+              "maximum": {
+                "anyOf": [
+                  {
+                    "maxLength": 64,
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Maximum"
+              }
+            },
+            "required": [
+              "check",
+              "columns"
+            ],
+            "title": "QualityCheck",
+            "type": "object"
+          },
+          "Trim": {
+            "additionalProperties": false,
+            "properties": {
+              "op": {
+                "const": "trim",
+                "title": "Op",
+                "type": "string"
+              },
+              "columns": {
+                "items": {
+                  "maxLength": 128,
+                  "minLength": 1,
+                  "type": "string"
+                },
+                "maxItems": 32,
+                "minItems": 1,
+                "title": "Columns",
+                "type": "array"
+              }
+            },
+            "required": [
+              "op",
+              "columns"
+            ],
+            "title": "Trim",
+            "type": "object"
+          }
+        },
+        "additionalProperties": false,
+        "properties": {
+          "job_id": {
+            "format": "uuid",
+            "title": "Job Id",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "queued",
+              "running",
+              "cancel_requested",
+              "succeeded",
+              "rejected",
+              "failed",
+              "cancelled"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "stage": {
+            "title": "Stage",
+            "type": "string"
+          },
+          "operation": {
+            "enum": [
+              "ingest",
+              "profile",
+              "plan",
+              "clean",
+              "export"
+            ],
+            "title": "Operation",
+            "type": "string"
+          },
+          "updated_at": {
+            "title": "Updated At",
+            "type": "number"
+          },
+          "attempt": {
+            "title": "Attempt",
+            "type": "integer"
+          },
+          "trace_id": {
+            "title": "Trace Id",
+            "type": "string"
+          },
+          "result_version_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Result Version Id"
+          },
+          "result": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/PlanResult"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "error": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/ErrorOutput"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "job_id",
+          "status",
+          "stage",
+          "operation",
+          "updated_at",
+          "attempt",
+          "trace_id",
+          "result_version_id",
+          "result",
+          "error"
+        ],
+        "title": "JobOutput[PlanResult]",
+        "type": "object"
+      }
+    },
+    {
+      "name": "clean_data",
+      "description": "提交已预览的清洗计划。影响记录时先在网页确认。",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "plan_id": {
+            "format": "uuid",
+            "title": "Plan Id",
+            "type": "string"
+          },
+          "idempotency_key": {
+            "maxLength": 128,
+            "minLength": 1,
+            "title": "Idempotency Key",
+            "type": "string"
+          }
+        },
+        "required": [
+          "plan_id",
+          "idempotency_key"
+        ],
+        "title": "Clean",
+        "type": "object"
+      },
+      "outputSchema": {
+        "$defs": {
+          "CleanResult": {
+            "additionalProperties": false,
+            "properties": {
+              "engine_version": {
+                "title": "Engine Version",
+                "type": "string"
+              },
+              "ruleset_version": {
+                "title": "Ruleset Version",
+                "type": "string"
+              },
+              "rows_before": {
+                "title": "Rows Before",
+                "type": "integer"
+              },
+              "rows": {
+                "title": "Rows",
+                "type": "integer"
+              },
+              "dropped": {
+                "title": "Dropped",
+                "type": "integer"
+              },
+              "reviews": {
+                "title": "Reviews",
+                "type": "integer"
+              },
+              "blocking": {
+                "additionalProperties": {
+                  "type": "integer"
+                },
+                "title": "Blocking",
+                "type": "object"
+              },
+              "passed": {
+                "title": "Passed",
+                "type": "boolean"
+              },
+              "rule_hits": {
+                "additionalProperties": {
+                  "type": "integer"
+                },
+                "title": "Rule Hits",
+                "type": "object"
+              },
+              "examples": {
+                "items": {
+                  "$ref": "#/$defs/ImpactEvent"
+                },
+                "title": "Examples",
+                "type": "array"
+              },
+              "dropped_examples": {
+                "items": {
+                  "$ref": "#/$defs/ImpactEvent"
+                },
+                "title": "Dropped Examples",
+                "type": "array"
+              },
+              "review_examples": {
+                "items": {
+                  "$ref": "#/$defs/ImpactEvent"
+                },
+                "title": "Review Examples",
+                "type": "array"
+              },
+              "impact_digest": {
+                "pattern": "^[0-9a-fA-F]{64}$",
+                "title": "Impact Digest",
+                "type": "string"
+              },
+              "csv_formula_escape": {
+                "title": "Csv Formula Escape",
+                "type": "string"
+              },
+              "dataset_id": {
+                "format": "uuid",
+                "title": "Dataset Id",
+                "type": "string"
+              },
+              "input_version_id": {
+                "format": "uuid",
+                "title": "Input Version Id",
+                "type": "string"
+              },
+              "result_version_id": {
+                "format": "uuid",
+                "title": "Result Version Id",
+                "type": "string"
+              },
+              "plan_id": {
+                "format": "uuid",
+                "title": "Plan Id",
+                "type": "string"
+              },
+              "rules_digest": {
+                "pattern": "^[0-9a-fA-F]{64}$",
+                "title": "Rules Digest",
+                "type": "string"
+              },
+              "processed_at": {
+                "title": "Processed At",
+                "type": "number"
+              },
+              "actor": {
+                "title": "Actor",
+                "type": "string"
+              },
+              "confirmed_by": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Confirmed By"
+              },
+              "trace_id": {
+                "title": "Trace Id",
+                "type": "string"
+              },
+              "data_sha256": {
+                "pattern": "^[0-9a-fA-F]{64}$",
+                "title": "Data Sha256",
+                "type": "string"
+              },
+              "events_sha256": {
+                "pattern": "^[0-9a-fA-F]{64}$",
+                "title": "Events Sha256",
+                "type": "string"
+              },
+              "report_url": {
+                "title": "Report Url",
+                "type": "string"
+              },
+              "reviews_url": {
+                "title": "Reviews Url",
+                "type": "string"
+              }
+            },
+            "required": [
+              "engine_version",
+              "ruleset_version",
+              "rows_before",
+              "rows",
+              "dropped",
+              "reviews",
+              "blocking",
+              "passed",
+              "rule_hits",
+              "examples",
+              "dropped_examples",
+              "review_examples",
+              "impact_digest",
+              "csv_formula_escape",
+              "dataset_id",
+              "input_version_id",
+              "result_version_id",
+              "plan_id",
+              "rules_digest",
+              "processed_at",
+              "actor",
+              "confirmed_by",
+              "trace_id",
+              "data_sha256",
+              "events_sha256",
+              "report_url",
+              "reviews_url"
+            ],
+            "title": "CleanResult",
+            "type": "object"
+          },
+          "ErrorOutput": {
+            "additionalProperties": false,
+            "properties": {
+              "code": {
+                "title": "Code",
+                "type": "string"
+              },
+              "message": {
+                "title": "Message",
+                "type": "string"
+              },
+              "retryable": {
+                "title": "Retryable",
+                "type": "boolean"
+              },
+              "field": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Field"
+              }
+            },
+            "required": [
+              "code",
+              "message",
+              "retryable",
+              "field"
+            ],
+            "title": "ErrorOutput",
+            "type": "object"
+          },
+          "ImpactEvent": {
+            "additionalProperties": false,
+            "properties": {
+              "step": {
+                "title": "Step",
+                "type": "string"
+              },
+              "event": {
+                "enum": [
+                  "changed",
+                  "dropped",
+                  "review",
+                  "blocked"
+                ],
+                "title": "Event",
+                "type": "string"
+              },
+              "source_row": {
+                "title": "Source Row",
+                "type": "integer"
+              },
+              "column": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Column"
+              },
+              "columns": {
+                "anyOf": [
+                  {
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Columns"
+              },
+              "reason": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Reason"
+              },
+              "kept_source_row": {
+                "anyOf": [
+                  {
+                    "type": "integer"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Kept Source Row"
+              }
+            },
+            "required": [
+              "step",
+              "event",
+              "source_row"
+            ],
+            "title": "ImpactEvent",
+            "type": "object"
+          }
+        },
+        "additionalProperties": false,
+        "properties": {
+          "job_id": {
+            "format": "uuid",
+            "title": "Job Id",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "queued",
+              "running",
+              "cancel_requested",
+              "succeeded",
+              "rejected",
+              "failed",
+              "cancelled"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "stage": {
+            "title": "Stage",
+            "type": "string"
+          },
+          "operation": {
+            "enum": [
+              "ingest",
+              "profile",
+              "plan",
+              "clean",
+              "export"
+            ],
+            "title": "Operation",
+            "type": "string"
+          },
+          "updated_at": {
+            "title": "Updated At",
+            "type": "number"
+          },
+          "attempt": {
+            "title": "Attempt",
+            "type": "integer"
+          },
+          "trace_id": {
+            "title": "Trace Id",
+            "type": "string"
+          },
+          "result_version_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Result Version Id"
+          },
+          "result": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/CleanResult"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "error": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/ErrorOutput"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "job_id",
+          "status",
+          "stage",
+          "operation",
+          "updated_at",
+          "attempt",
+          "trace_id",
+          "result_version_id",
+          "result",
+          "error"
+        ],
+        "title": "JobOutput[CleanResult]",
+        "type": "object"
+      }
+    },
+    {
+      "name": "get_job_status",
+      "description": "查询作业状态及其结果。",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "job_id": {
+            "format": "uuid",
+            "title": "Job Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "job_id"
+        ],
+        "title": "Job",
+        "type": "object"
+      },
+      "outputSchema": {
+        "$defs": {
+          "CleanResult": {
+            "additionalProperties": false,
+            "properties": {
+              "engine_version": {
+                "title": "Engine Version",
+                "type": "string"
+              },
+              "ruleset_version": {
+                "title": "Ruleset Version",
+                "type": "string"
+              },
+              "rows_before": {
+                "title": "Rows Before",
+                "type": "integer"
+              },
+              "rows": {
+                "title": "Rows",
+                "type": "integer"
+              },
+              "dropped": {
+                "title": "Dropped",
+                "type": "integer"
+              },
+              "reviews": {
+                "title": "Reviews",
+                "type": "integer"
+              },
+              "blocking": {
+                "additionalProperties": {
+                  "type": "integer"
+                },
+                "title": "Blocking",
+                "type": "object"
+              },
+              "passed": {
+                "title": "Passed",
+                "type": "boolean"
+              },
+              "rule_hits": {
+                "additionalProperties": {
+                  "type": "integer"
+                },
+                "title": "Rule Hits",
+                "type": "object"
+              },
+              "examples": {
+                "items": {
+                  "$ref": "#/$defs/ImpactEvent"
+                },
+                "title": "Examples",
+                "type": "array"
+              },
+              "dropped_examples": {
+                "items": {
+                  "$ref": "#/$defs/ImpactEvent"
+                },
+                "title": "Dropped Examples",
+                "type": "array"
+              },
+              "review_examples": {
+                "items": {
+                  "$ref": "#/$defs/ImpactEvent"
+                },
+                "title": "Review Examples",
+                "type": "array"
+              },
+              "impact_digest": {
+                "pattern": "^[0-9a-fA-F]{64}$",
+                "title": "Impact Digest",
+                "type": "string"
+              },
+              "csv_formula_escape": {
+                "title": "Csv Formula Escape",
+                "type": "string"
+              },
+              "dataset_id": {
+                "format": "uuid",
+                "title": "Dataset Id",
+                "type": "string"
+              },
+              "input_version_id": {
+                "format": "uuid",
+                "title": "Input Version Id",
+                "type": "string"
+              },
+              "result_version_id": {
+                "format": "uuid",
+                "title": "Result Version Id",
+                "type": "string"
+              },
+              "plan_id": {
+                "format": "uuid",
+                "title": "Plan Id",
+                "type": "string"
+              },
+              "rules_digest": {
+                "pattern": "^[0-9a-fA-F]{64}$",
+                "title": "Rules Digest",
+                "type": "string"
+              },
+              "processed_at": {
+                "title": "Processed At",
+                "type": "number"
+              },
+              "actor": {
+                "title": "Actor",
+                "type": "string"
+              },
+              "confirmed_by": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Confirmed By"
+              },
+              "trace_id": {
+                "title": "Trace Id",
+                "type": "string"
+              },
+              "data_sha256": {
+                "pattern": "^[0-9a-fA-F]{64}$",
+                "title": "Data Sha256",
+                "type": "string"
+              },
+              "events_sha256": {
+                "pattern": "^[0-9a-fA-F]{64}$",
+                "title": "Events Sha256",
+                "type": "string"
+              },
+              "report_url": {
+                "title": "Report Url",
+                "type": "string"
+              },
+              "reviews_url": {
+                "title": "Reviews Url",
+                "type": "string"
+              }
+            },
+            "required": [
+              "engine_version",
+              "ruleset_version",
+              "rows_before",
+              "rows",
+              "dropped",
+              "reviews",
+              "blocking",
+              "passed",
+              "rule_hits",
+              "examples",
+              "dropped_examples",
+              "review_examples",
+              "impact_digest",
+              "csv_formula_escape",
+              "dataset_id",
+              "input_version_id",
+              "result_version_id",
+              "plan_id",
+              "rules_digest",
+              "processed_at",
+              "actor",
+              "confirmed_by",
+              "trace_id",
+              "data_sha256",
+              "events_sha256",
+              "report_url",
+              "reviews_url"
+            ],
+            "title": "CleanResult",
+            "type": "object"
+          },
+          "ColumnProfile": {
+            "additionalProperties": false,
+            "properties": {
+              "name": {
+                "title": "Name",
+                "type": "string"
+              },
+              "candidate": {
+                "title": "Candidate",
+                "type": "string"
+              },
+              "null_like": {
+                "title": "Null Like",
+                "type": "integer"
+              },
+              "ambiguous_dates": {
+                "title": "Ambiguous Dates",
+                "type": "integer"
+              },
+              "leading_zero": {
+                "title": "Leading Zero",
+                "type": "integer"
+              }
+            },
+            "required": [
+              "name",
+              "candidate",
+              "null_like",
+              "ambiguous_dates",
+              "leading_zero"
+            ],
+            "title": "ColumnProfile",
+            "type": "object"
+          },
+          "Configuration": {
+            "additionalProperties": false,
+            "properties": {
+              "rules": {
+                "items": {
+                  "discriminator": {
+                    "mapping": {
+                      "deduplicate": "#/$defs/Deduplicate",
+                      "filter": "#/$defs/Filter",
+                      "normalize_nulls": "#/$defs/NormalizeNulls",
+                      "parse_date": "#/$defs/ParseDate",
+                      "parse_decimal": "#/$defs/ParseDecimal",
+                      "parse_integer": "#/$defs/ParseInteger",
+                      "trim": "#/$defs/Trim"
+                    },
+                    "propertyName": "op"
+                  },
+                  "oneOf": [
+                    {
+                      "$ref": "#/$defs/Trim"
+                    },
+                    {
+                      "$ref": "#/$defs/NormalizeNulls"
+                    },
+                    {
+                      "$ref": "#/$defs/ParseDecimal"
+                    },
+                    {
+                      "$ref": "#/$defs/ParseDate"
+                    },
+                    {
+                      "$ref": "#/$defs/ParseInteger"
+                    },
+                    {
+                      "$ref": "#/$defs/Deduplicate"
+                    },
+                    {
+                      "$ref": "#/$defs/Filter"
+                    }
+                  ]
+                },
+                "title": "Rules",
+                "type": "array"
+              },
+              "quality": {
+                "$ref": "#/$defs/Quality"
+              }
+            },
+            "required": [
+              "rules",
+              "quality"
+            ],
+            "title": "Configuration",
+            "type": "object"
+          },
+          "Deduplicate": {
+            "additionalProperties": false,
+            "properties": {
+              "op": {
+                "const": "deduplicate",
+                "title": "Op",
+                "type": "string"
+              },
+              "keys": {
+                "items": {
+                  "maxLength": 128,
+                  "minLength": 1,
+                  "type": "string"
+                },
+                "maxItems": 32,
+                "minItems": 1,
+                "title": "Keys",
+                "type": "array"
+              },
+              "conflict": {
+                "enum": [
+                  "keep_first",
+                  "keep_last",
+                  "review"
+                ],
+                "title": "Conflict",
+                "type": "string"
+              }
+            },
+            "required": [
+              "op",
+              "keys",
+              "conflict"
+            ],
+            "title": "Deduplicate",
+            "type": "object"
+          },
+          "ErrorOutput": {
+            "additionalProperties": false,
+            "properties": {
+              "code": {
+                "title": "Code",
+                "type": "string"
+              },
+              "message": {
+                "title": "Message",
+                "type": "string"
+              },
+              "retryable": {
+                "title": "Retryable",
+                "type": "boolean"
+              },
+              "field": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Field"
+              }
+            },
+            "required": [
+              "code",
+              "message",
+              "retryable",
+              "field"
+            ],
+            "title": "ErrorOutput",
+            "type": "object"
+          },
+          "ExportOutput": {
+            "additionalProperties": false,
+            "properties": {
+              "download_url": {
+                "title": "Download Url",
+                "type": "string"
+              },
+              "report_url": {
+                "title": "Report Url",
+                "type": "string"
+              },
+              "reviews_url": {
+                "title": "Reviews Url",
+                "type": "string"
+              },
+              "link_ttl_seconds": {
+                "title": "Link Ttl Seconds",
+                "type": "integer"
+              }
+            },
+            "required": [
+              "download_url",
+              "report_url",
+              "reviews_url",
+              "link_ttl_seconds"
+            ],
+            "title": "ExportOutput",
+            "type": "object"
+          },
+          "Filter": {
+            "additionalProperties": false,
+            "properties": {
+              "op": {
+                "const": "filter",
+                "title": "Op",
+                "type": "string"
+              },
+              "column": {
+                "maxLength": 128,
+                "minLength": 1,
+                "title": "Column",
+                "type": "string"
+              },
+              "operator": {
+                "enum": [
+                  "eq",
+                  "ne",
+                  "lt",
+                  "lte",
+                  "gt",
+                  "gte",
+                  "is_null",
+                  "not_null"
+                ],
+                "title": "Operator",
+                "type": "string"
+              },
+              "value": {
+                "anyOf": [
+                  {
+                    "maxLength": 1024,
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Value"
+              }
+            },
+            "required": [
+              "op",
+              "column",
+              "operator"
+            ],
+            "title": "Filter",
+            "type": "object"
+          },
+          "Impact": {
+            "additionalProperties": false,
+            "properties": {
+              "engine_version": {
+                "title": "Engine Version",
+                "type": "string"
+              },
+              "ruleset_version": {
+                "title": "Ruleset Version",
+                "type": "string"
+              },
+              "rows_before": {
+                "title": "Rows Before",
+                "type": "integer"
+              },
+              "rows": {
+                "title": "Rows",
+                "type": "integer"
+              },
+              "dropped": {
+                "title": "Dropped",
+                "type": "integer"
+              },
+              "reviews": {
+                "title": "Reviews",
+                "type": "integer"
+              },
+              "blocking": {
+                "additionalProperties": {
+                  "type": "integer"
+                },
+                "title": "Blocking",
+                "type": "object"
+              },
+              "passed": {
+                "title": "Passed",
+                "type": "boolean"
+              },
+              "rule_hits": {
+                "additionalProperties": {
+                  "type": "integer"
+                },
+                "title": "Rule Hits",
+                "type": "object"
+              },
+              "examples": {
+                "items": {
+                  "$ref": "#/$defs/ImpactEvent"
+                },
+                "title": "Examples",
+                "type": "array"
+              },
+              "dropped_examples": {
+                "items": {
+                  "$ref": "#/$defs/ImpactEvent"
+                },
+                "title": "Dropped Examples",
+                "type": "array"
+              },
+              "review_examples": {
+                "items": {
+                  "$ref": "#/$defs/ImpactEvent"
+                },
+                "title": "Review Examples",
+                "type": "array"
+              },
+              "impact_digest": {
+                "pattern": "^[0-9a-fA-F]{64}$",
+                "title": "Impact Digest",
+                "type": "string"
+              },
+              "csv_formula_escape": {
+                "title": "Csv Formula Escape",
+                "type": "string"
+              }
+            },
+            "required": [
+              "engine_version",
+              "ruleset_version",
+              "rows_before",
+              "rows",
+              "dropped",
+              "reviews",
+              "blocking",
+              "passed",
+              "rule_hits",
+              "examples",
+              "dropped_examples",
+              "review_examples",
+              "impact_digest",
+              "csv_formula_escape"
+            ],
+            "title": "Impact",
+            "type": "object"
+          },
+          "ImpactEvent": {
+            "additionalProperties": false,
+            "properties": {
+              "step": {
+                "title": "Step",
+                "type": "string"
+              },
+              "event": {
+                "enum": [
+                  "changed",
+                  "dropped",
+                  "review",
+                  "blocked"
+                ],
+                "title": "Event",
+                "type": "string"
+              },
+              "source_row": {
+                "title": "Source Row",
+                "type": "integer"
+              },
+              "column": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Column"
+              },
+              "columns": {
+                "anyOf": [
+                  {
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Columns"
+              },
+              "reason": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Reason"
+              },
+              "kept_source_row": {
+                "anyOf": [
+                  {
+                    "type": "integer"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Kept Source Row"
+              }
+            },
+            "required": [
+              "step",
+              "event",
+              "source_row"
+            ],
+            "title": "ImpactEvent",
+            "type": "object"
+          },
+          "IngestResult": {
+            "additionalProperties": false,
+            "properties": {
+              "dataset_id": {
+                "format": "uuid",
+                "title": "Dataset Id",
+                "type": "string"
+              },
+              "version_id": {
+                "format": "uuid",
+                "title": "Version Id",
+                "type": "string"
+              },
+              "rows": {
+                "title": "Rows",
+                "type": "integer"
+              },
+              "columns": {
+                "items": {
+                  "type": "string"
+                },
+                "title": "Columns",
+                "type": "array"
+              },
+              "sha256": {
+                "pattern": "^[0-9a-fA-F]{64}$",
+                "title": "Sha256",
+                "type": "string"
+              }
+            },
+            "required": [
+              "dataset_id",
+              "version_id",
+              "rows",
+              "columns",
+              "sha256"
+            ],
+            "title": "IngestResult",
+            "type": "object"
+          },
+          "NormalizeNulls": {
+            "additionalProperties": false,
+            "properties": {
+              "op": {
+                "const": "normalize_nulls",
+                "title": "Op",
+                "type": "string"
+              },
+              "columns": {
+                "items": {
+                  "maxLength": 128,
+                  "minLength": 1,
+                  "type": "string"
+                },
+                "maxItems": 32,
+                "minItems": 1,
+                "title": "Columns",
+                "type": "array"
+              },
+              "values": {
+                "items": {
+                  "maxLength": 128,
+                  "type": "string"
+                },
+                "maxItems": 32,
+                "title": "Values",
+                "type": "array"
+              }
+            },
+            "required": [
+              "op",
+              "columns"
+            ],
+            "title": "NormalizeNulls",
+            "type": "object"
+          },
+          "ParseDate": {
+            "additionalProperties": false,
+            "properties": {
+              "op": {
+                "const": "parse_date",
+                "title": "Op",
+                "type": "string"
+              },
+              "column": {
+                "maxLength": 128,
+                "minLength": 1,
+                "title": "Column",
+                "type": "string"
+              },
+              "format": {
+                "enum": [
+                  "%Y-%m-%d",
+                  "%Y/%m/%d",
+                  "%d/%m/%Y",
+                  "%m/%d/%Y"
+                ],
+                "title": "Format",
+                "type": "string"
+              }
+            },
+            "required": [
+              "op",
+              "column",
+              "format"
+            ],
+            "title": "ParseDate",
+            "type": "object"
+          },
+          "ParseDecimal": {
+            "additionalProperties": false,
+            "properties": {
+              "op": {
+                "const": "parse_decimal",
+                "title": "Op",
+                "type": "string"
+              },
+              "column": {
+                "maxLength": 128,
+                "minLength": 1,
+                "title": "Column",
+                "type": "string"
+              },
+              "scale": {
+                "default": 2,
+                "maximum": 12,
+                "minimum": 0,
+                "title": "Scale",
+                "type": "integer"
+              },
+              "decimal_separator": {
+                "default": ".",
+                "enum": [
+                  ".",
+                  ","
+                ],
+                "title": "Decimal Separator",
+                "type": "string"
+              }
+            },
+            "required": [
+              "op",
+              "column"
+            ],
+            "title": "ParseDecimal",
+            "type": "object"
+          },
+          "ParseInteger": {
+            "additionalProperties": false,
+            "properties": {
+              "op": {
+                "const": "parse_integer",
+                "title": "Op",
+                "type": "string"
+              },
+              "column": {
+                "maxLength": 128,
+                "minLength": 1,
+                "title": "Column",
+                "type": "string"
+              }
+            },
+            "required": [
+              "op",
+              "column"
+            ],
+            "title": "ParseInteger",
+            "type": "object"
+          },
+          "PlanResult": {
+            "additionalProperties": false,
+            "properties": {
+              "plan_id": {
+                "format": "uuid",
+                "title": "Plan Id",
+                "type": "string"
+              },
+              "dataset_id": {
+                "format": "uuid",
+                "title": "Dataset Id",
+                "type": "string"
+              },
+              "version_id": {
+                "format": "uuid",
+                "title": "Version Id",
+                "type": "string"
+              },
+              "rules_digest": {
+                "pattern": "^[0-9a-fA-F]{64}$",
+                "title": "Rules Digest",
+                "type": "string"
+              },
+              "engine_version": {
+                "title": "Engine Version",
+                "type": "string"
+              },
+              "configuration": {
+                "$ref": "#/$defs/Configuration"
+              },
+              "preview": {
+                "$ref": "#/$defs/Impact"
+              },
+              "review_required": {
+                "title": "Review Required",
+                "type": "boolean"
+              },
+              "confirmed_by": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Confirmed By"
+              },
+              "confirmed_at": {
+                "anyOf": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Confirmed At"
+              },
+              "review_url": {
+                "title": "Review Url",
+                "type": "string"
+              }
+            },
+            "required": [
+              "plan_id",
+              "dataset_id",
+              "version_id",
+              "rules_digest",
+              "engine_version",
+              "configuration",
+              "preview",
+              "review_required",
+              "confirmed_by",
+              "confirmed_at",
+              "review_url"
+            ],
+            "title": "PlanResult",
+            "type": "object"
+          },
+          "ProfileResult": {
+            "additionalProperties": false,
+            "properties": {
+              "dataset_id": {
+                "format": "uuid",
+                "title": "Dataset Id",
+                "type": "string"
+              },
+              "version_id": {
+                "format": "uuid",
+                "title": "Version Id",
+                "type": "string"
+              },
+              "sample_method": {
+                "const": "first_rows",
+                "title": "Sample Method",
+                "type": "string"
+              },
+              "sample_size": {
+                "title": "Sample Size",
+                "type": "integer"
+              },
+              "source_rows": {
+                "title": "Source Rows",
+                "type": "integer"
+              },
+              "columns": {
+                "items": {
+                  "$ref": "#/$defs/ColumnProfile"
+                },
+                "title": "Columns",
+                "type": "array"
+              },
+              "duplicate_groups": {
+                "title": "Duplicate Groups",
+                "type": "integer"
+              },
+              "duplicate_rows": {
+                "title": "Duplicate Rows",
+                "type": "integer"
+              },
+              "examples": {
+                "items": {
+                  "additionalProperties": {
+                    "anyOf": [
+                      {
+                        "type": "integer"
+                      },
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "type": "object"
+                },
+                "title": "Examples",
+                "type": "array"
+              }
+            },
+            "required": [
+              "dataset_id",
+              "version_id",
+              "sample_method",
+              "sample_size",
+              "source_rows",
+              "columns",
+              "duplicate_groups",
+              "duplicate_rows",
+              "examples"
+            ],
+            "title": "ProfileResult",
+            "type": "object"
+          },
+          "Quality": {
+            "additionalProperties": false,
+            "properties": {
+              "version": {
+                "default": "1",
+                "maxLength": 64,
+                "minLength": 1,
+                "title": "Version",
+                "type": "string"
+              },
+              "max_reviews": {
+                "default": 0,
+                "minimum": 0,
+                "title": "Max Reviews",
+                "type": "integer"
+              },
+              "min_rows": {
+                "default": 1,
+                "minimum": 0,
+                "title": "Min Rows",
+                "type": "integer"
+              },
+              "checks": {
+                "items": {
+                  "$ref": "#/$defs/QualityCheck"
+                },
+                "maxItems": 32,
+                "title": "Checks",
+                "type": "array"
+              }
+            },
+            "title": "Quality",
+            "type": "object"
+          },
+          "QualityCheck": {
+            "additionalProperties": false,
+            "properties": {
+              "check": {
+                "enum": [
+                  "not_null",
+                  "unique",
+                  "regex",
+                  "range"
+                ],
+                "title": "Check",
+                "type": "string"
+              },
+              "columns": {
+                "items": {
+                  "maxLength": 128,
+                  "minLength": 1,
+                  "type": "string"
+                },
+                "maxItems": 32,
+                "minItems": 1,
+                "title": "Columns",
+                "type": "array"
+              },
+              "severity": {
+                "default": "block",
+                "enum": [
+                  "block",
+                  "review"
+                ],
+                "title": "Severity",
+                "type": "string"
+              },
+              "pattern": {
+                "anyOf": [
+                  {
+                    "maxLength": 128,
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Pattern"
+              },
+              "minimum": {
+                "anyOf": [
+                  {
+                    "maxLength": 64,
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Minimum"
+              },
+              "maximum": {
+                "anyOf": [
+                  {
+                    "maxLength": 64,
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Maximum"
+              }
+            },
+            "required": [
+              "check",
+              "columns"
+            ],
+            "title": "QualityCheck",
+            "type": "object"
+          },
+          "Trim": {
+            "additionalProperties": false,
+            "properties": {
+              "op": {
+                "const": "trim",
+                "title": "Op",
+                "type": "string"
+              },
+              "columns": {
+                "items": {
+                  "maxLength": 128,
+                  "minLength": 1,
+                  "type": "string"
+                },
+                "maxItems": 32,
+                "minItems": 1,
+                "title": "Columns",
+                "type": "array"
+              }
+            },
+            "required": [
+              "op",
+              "columns"
+            ],
+            "title": "Trim",
+            "type": "object"
+          }
+        },
+        "additionalProperties": false,
+        "properties": {
+          "job_id": {
+            "format": "uuid",
+            "title": "Job Id",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "queued",
+              "running",
+              "cancel_requested",
+              "succeeded",
+              "rejected",
+              "failed",
+              "cancelled"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "stage": {
+            "title": "Stage",
+            "type": "string"
+          },
+          "operation": {
+            "enum": [
+              "ingest",
+              "profile",
+              "plan",
+              "clean",
+              "export"
+            ],
+            "title": "Operation",
+            "type": "string"
+          },
+          "updated_at": {
+            "title": "Updated At",
+            "type": "number"
+          },
+          "attempt": {
+            "title": "Attempt",
+            "type": "integer"
+          },
+          "trace_id": {
+            "title": "Trace Id",
+            "type": "string"
+          },
+          "result_version_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Result Version Id"
+          },
+          "result": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/IngestResult"
+              },
+              {
+                "$ref": "#/$defs/ProfileResult"
+              },
+              {
+                "$ref": "#/$defs/PlanResult"
+              },
+              {
+                "$ref": "#/$defs/CleanResult"
+              },
+              {
+                "$ref": "#/$defs/ExportOutput"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Result"
+          },
+          "error": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/ErrorOutput"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "job_id",
+          "status",
+          "stage",
+          "operation",
+          "updated_at",
+          "attempt",
+          "trace_id",
+          "result_version_id",
+          "result",
+          "error"
+        ],
+        "title": "JobOutput[Union[IngestResult, ProfileResult, PlanResult, CleanResult, ExportOutput]]",
+        "type": "object"
+      }
+    },
+    {
+      "name": "cancel_job",
+      "description": "请求取消尚未结束的作业。",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "job_id": {
+            "format": "uuid",
+            "title": "Job Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "job_id"
+        ],
+        "title": "Job",
+        "type": "object"
+      },
+      "outputSchema": {
+        "$defs": {
+          "CleanResult": {
+            "additionalProperties": false,
+            "properties": {
+              "engine_version": {
+                "title": "Engine Version",
+                "type": "string"
+              },
+              "ruleset_version": {
+                "title": "Ruleset Version",
+                "type": "string"
+              },
+              "rows_before": {
+                "title": "Rows Before",
+                "type": "integer"
+              },
+              "rows": {
+                "title": "Rows",
+                "type": "integer"
+              },
+              "dropped": {
+                "title": "Dropped",
+                "type": "integer"
+              },
+              "reviews": {
+                "title": "Reviews",
+                "type": "integer"
+              },
+              "blocking": {
+                "additionalProperties": {
+                  "type": "integer"
+                },
+                "title": "Blocking",
+                "type": "object"
+              },
+              "passed": {
+                "title": "Passed",
+                "type": "boolean"
+              },
+              "rule_hits": {
+                "additionalProperties": {
+                  "type": "integer"
+                },
+                "title": "Rule Hits",
+                "type": "object"
+              },
+              "examples": {
+                "items": {
+                  "$ref": "#/$defs/ImpactEvent"
+                },
+                "title": "Examples",
+                "type": "array"
+              },
+              "dropped_examples": {
+                "items": {
+                  "$ref": "#/$defs/ImpactEvent"
+                },
+                "title": "Dropped Examples",
+                "type": "array"
+              },
+              "review_examples": {
+                "items": {
+                  "$ref": "#/$defs/ImpactEvent"
+                },
+                "title": "Review Examples",
+                "type": "array"
+              },
+              "impact_digest": {
+                "pattern": "^[0-9a-fA-F]{64}$",
+                "title": "Impact Digest",
+                "type": "string"
+              },
+              "csv_formula_escape": {
+                "title": "Csv Formula Escape",
+                "type": "string"
+              },
+              "dataset_id": {
+                "format": "uuid",
+                "title": "Dataset Id",
+                "type": "string"
+              },
+              "input_version_id": {
+                "format": "uuid",
+                "title": "Input Version Id",
+                "type": "string"
+              },
+              "result_version_id": {
+                "format": "uuid",
+                "title": "Result Version Id",
+                "type": "string"
+              },
+              "plan_id": {
+                "format": "uuid",
+                "title": "Plan Id",
+                "type": "string"
+              },
+              "rules_digest": {
+                "pattern": "^[0-9a-fA-F]{64}$",
+                "title": "Rules Digest",
+                "type": "string"
+              },
+              "processed_at": {
+                "title": "Processed At",
+                "type": "number"
+              },
+              "actor": {
+                "title": "Actor",
+                "type": "string"
+              },
+              "confirmed_by": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Confirmed By"
+              },
+              "trace_id": {
+                "title": "Trace Id",
+                "type": "string"
+              },
+              "data_sha256": {
+                "pattern": "^[0-9a-fA-F]{64}$",
+                "title": "Data Sha256",
+                "type": "string"
+              },
+              "events_sha256": {
+                "pattern": "^[0-9a-fA-F]{64}$",
+                "title": "Events Sha256",
+                "type": "string"
+              },
+              "report_url": {
+                "title": "Report Url",
+                "type": "string"
+              },
+              "reviews_url": {
+                "title": "Reviews Url",
+                "type": "string"
+              }
+            },
+            "required": [
+              "engine_version",
+              "ruleset_version",
+              "rows_before",
+              "rows",
+              "dropped",
+              "reviews",
+              "blocking",
+              "passed",
+              "rule_hits",
+              "examples",
+              "dropped_examples",
+              "review_examples",
+              "impact_digest",
+              "csv_formula_escape",
+              "dataset_id",
+              "input_version_id",
+              "result_version_id",
+              "plan_id",
+              "rules_digest",
+              "processed_at",
+              "actor",
+              "confirmed_by",
+              "trace_id",
+              "data_sha256",
+              "events_sha256",
+              "report_url",
+              "reviews_url"
+            ],
+            "title": "CleanResult",
+            "type": "object"
+          },
+          "ColumnProfile": {
+            "additionalProperties": false,
+            "properties": {
+              "name": {
+                "title": "Name",
+                "type": "string"
+              },
+              "candidate": {
+                "title": "Candidate",
+                "type": "string"
+              },
+              "null_like": {
+                "title": "Null Like",
+                "type": "integer"
+              },
+              "ambiguous_dates": {
+                "title": "Ambiguous Dates",
+                "type": "integer"
+              },
+              "leading_zero": {
+                "title": "Leading Zero",
+                "type": "integer"
+              }
+            },
+            "required": [
+              "name",
+              "candidate",
+              "null_like",
+              "ambiguous_dates",
+              "leading_zero"
+            ],
+            "title": "ColumnProfile",
+            "type": "object"
+          },
+          "Configuration": {
+            "additionalProperties": false,
+            "properties": {
+              "rules": {
+                "items": {
+                  "discriminator": {
+                    "mapping": {
+                      "deduplicate": "#/$defs/Deduplicate",
+                      "filter": "#/$defs/Filter",
+                      "normalize_nulls": "#/$defs/NormalizeNulls",
+                      "parse_date": "#/$defs/ParseDate",
+                      "parse_decimal": "#/$defs/ParseDecimal",
+                      "parse_integer": "#/$defs/ParseInteger",
+                      "trim": "#/$defs/Trim"
+                    },
+                    "propertyName": "op"
+                  },
+                  "oneOf": [
+                    {
+                      "$ref": "#/$defs/Trim"
+                    },
+                    {
+                      "$ref": "#/$defs/NormalizeNulls"
+                    },
+                    {
+                      "$ref": "#/$defs/ParseDecimal"
+                    },
+                    {
+                      "$ref": "#/$defs/ParseDate"
+                    },
+                    {
+                      "$ref": "#/$defs/ParseInteger"
+                    },
+                    {
+                      "$ref": "#/$defs/Deduplicate"
+                    },
+                    {
+                      "$ref": "#/$defs/Filter"
+                    }
+                  ]
+                },
+                "title": "Rules",
+                "type": "array"
+              },
+              "quality": {
+                "$ref": "#/$defs/Quality"
+              }
+            },
+            "required": [
+              "rules",
+              "quality"
+            ],
+            "title": "Configuration",
+            "type": "object"
+          },
+          "Deduplicate": {
+            "additionalProperties": false,
+            "properties": {
+              "op": {
+                "const": "deduplicate",
+                "title": "Op",
+                "type": "string"
+              },
+              "keys": {
+                "items": {
+                  "maxLength": 128,
+                  "minLength": 1,
+                  "type": "string"
+                },
+                "maxItems": 32,
+                "minItems": 1,
+                "title": "Keys",
+                "type": "array"
+              },
+              "conflict": {
+                "enum": [
+                  "keep_first",
+                  "keep_last",
+                  "review"
+                ],
+                "title": "Conflict",
+                "type": "string"
+              }
+            },
+            "required": [
+              "op",
+              "keys",
+              "conflict"
+            ],
+            "title": "Deduplicate",
+            "type": "object"
+          },
+          "ErrorOutput": {
+            "additionalProperties": false,
+            "properties": {
+              "code": {
+                "title": "Code",
+                "type": "string"
+              },
+              "message": {
+                "title": "Message",
+                "type": "string"
+              },
+              "retryable": {
+                "title": "Retryable",
+                "type": "boolean"
+              },
+              "field": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Field"
+              }
+            },
+            "required": [
+              "code",
+              "message",
+              "retryable",
+              "field"
+            ],
+            "title": "ErrorOutput",
+            "type": "object"
+          },
+          "ExportOutput": {
+            "additionalProperties": false,
+            "properties": {
+              "download_url": {
+                "title": "Download Url",
+                "type": "string"
+              },
+              "report_url": {
+                "title": "Report Url",
+                "type": "string"
+              },
+              "reviews_url": {
+                "title": "Reviews Url",
+                "type": "string"
+              },
+              "link_ttl_seconds": {
+                "title": "Link Ttl Seconds",
+                "type": "integer"
+              }
+            },
+            "required": [
+              "download_url",
+              "report_url",
+              "reviews_url",
+              "link_ttl_seconds"
+            ],
+            "title": "ExportOutput",
+            "type": "object"
+          },
+          "Filter": {
+            "additionalProperties": false,
+            "properties": {
+              "op": {
+                "const": "filter",
+                "title": "Op",
+                "type": "string"
+              },
+              "column": {
+                "maxLength": 128,
+                "minLength": 1,
+                "title": "Column",
+                "type": "string"
+              },
+              "operator": {
+                "enum": [
+                  "eq",
+                  "ne",
+                  "lt",
+                  "lte",
+                  "gt",
+                  "gte",
+                  "is_null",
+                  "not_null"
+                ],
+                "title": "Operator",
+                "type": "string"
+              },
+              "value": {
+                "anyOf": [
+                  {
+                    "maxLength": 1024,
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Value"
+              }
+            },
+            "required": [
+              "op",
+              "column",
+              "operator"
+            ],
+            "title": "Filter",
+            "type": "object"
+          },
+          "Impact": {
+            "additionalProperties": false,
+            "properties": {
+              "engine_version": {
+                "title": "Engine Version",
+                "type": "string"
+              },
+              "ruleset_version": {
+                "title": "Ruleset Version",
+                "type": "string"
+              },
+              "rows_before": {
+                "title": "Rows Before",
+                "type": "integer"
+              },
+              "rows": {
+                "title": "Rows",
+                "type": "integer"
+              },
+              "dropped": {
+                "title": "Dropped",
+                "type": "integer"
+              },
+              "reviews": {
+                "title": "Reviews",
+                "type": "integer"
+              },
+              "blocking": {
+                "additionalProperties": {
+                  "type": "integer"
+                },
+                "title": "Blocking",
+                "type": "object"
+              },
+              "passed": {
+                "title": "Passed",
+                "type": "boolean"
+              },
+              "rule_hits": {
+                "additionalProperties": {
+                  "type": "integer"
+                },
+                "title": "Rule Hits",
+                "type": "object"
+              },
+              "examples": {
+                "items": {
+                  "$ref": "#/$defs/ImpactEvent"
+                },
+                "title": "Examples",
+                "type": "array"
+              },
+              "dropped_examples": {
+                "items": {
+                  "$ref": "#/$defs/ImpactEvent"
+                },
+                "title": "Dropped Examples",
+                "type": "array"
+              },
+              "review_examples": {
+                "items": {
+                  "$ref": "#/$defs/ImpactEvent"
+                },
+                "title": "Review Examples",
+                "type": "array"
+              },
+              "impact_digest": {
+                "pattern": "^[0-9a-fA-F]{64}$",
+                "title": "Impact Digest",
+                "type": "string"
+              },
+              "csv_formula_escape": {
+                "title": "Csv Formula Escape",
+                "type": "string"
+              }
+            },
+            "required": [
+              "engine_version",
+              "ruleset_version",
+              "rows_before",
+              "rows",
+              "dropped",
+              "reviews",
+              "blocking",
+              "passed",
+              "rule_hits",
+              "examples",
+              "dropped_examples",
+              "review_examples",
+              "impact_digest",
+              "csv_formula_escape"
+            ],
+            "title": "Impact",
+            "type": "object"
+          },
+          "ImpactEvent": {
+            "additionalProperties": false,
+            "properties": {
+              "step": {
+                "title": "Step",
+                "type": "string"
+              },
+              "event": {
+                "enum": [
+                  "changed",
+                  "dropped",
+                  "review",
+                  "blocked"
+                ],
+                "title": "Event",
+                "type": "string"
+              },
+              "source_row": {
+                "title": "Source Row",
+                "type": "integer"
+              },
+              "column": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Column"
+              },
+              "columns": {
+                "anyOf": [
+                  {
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Columns"
+              },
+              "reason": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Reason"
+              },
+              "kept_source_row": {
+                "anyOf": [
+                  {
+                    "type": "integer"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Kept Source Row"
+              }
+            },
+            "required": [
+              "step",
+              "event",
+              "source_row"
+            ],
+            "title": "ImpactEvent",
+            "type": "object"
+          },
+          "IngestResult": {
+            "additionalProperties": false,
+            "properties": {
+              "dataset_id": {
+                "format": "uuid",
+                "title": "Dataset Id",
+                "type": "string"
+              },
+              "version_id": {
+                "format": "uuid",
+                "title": "Version Id",
+                "type": "string"
+              },
+              "rows": {
+                "title": "Rows",
+                "type": "integer"
+              },
+              "columns": {
+                "items": {
+                  "type": "string"
+                },
+                "title": "Columns",
+                "type": "array"
+              },
+              "sha256": {
+                "pattern": "^[0-9a-fA-F]{64}$",
+                "title": "Sha256",
+                "type": "string"
+              }
+            },
+            "required": [
+              "dataset_id",
+              "version_id",
+              "rows",
+              "columns",
+              "sha256"
+            ],
+            "title": "IngestResult",
+            "type": "object"
+          },
+          "NormalizeNulls": {
+            "additionalProperties": false,
+            "properties": {
+              "op": {
+                "const": "normalize_nulls",
+                "title": "Op",
+                "type": "string"
+              },
+              "columns": {
+                "items": {
+                  "maxLength": 128,
+                  "minLength": 1,
+                  "type": "string"
+                },
+                "maxItems": 32,
+                "minItems": 1,
+                "title": "Columns",
+                "type": "array"
+              },
+              "values": {
+                "items": {
+                  "maxLength": 128,
+                  "type": "string"
+                },
+                "maxItems": 32,
+                "title": "Values",
+                "type": "array"
+              }
+            },
+            "required": [
+              "op",
+              "columns"
+            ],
+            "title": "NormalizeNulls",
+            "type": "object"
+          },
+          "ParseDate": {
+            "additionalProperties": false,
+            "properties": {
+              "op": {
+                "const": "parse_date",
+                "title": "Op",
+                "type": "string"
+              },
+              "column": {
+                "maxLength": 128,
+                "minLength": 1,
+                "title": "Column",
+                "type": "string"
+              },
+              "format": {
+                "enum": [
+                  "%Y-%m-%d",
+                  "%Y/%m/%d",
+                  "%d/%m/%Y",
+                  "%m/%d/%Y"
+                ],
+                "title": "Format",
+                "type": "string"
+              }
+            },
+            "required": [
+              "op",
+              "column",
+              "format"
+            ],
+            "title": "ParseDate",
+            "type": "object"
+          },
+          "ParseDecimal": {
+            "additionalProperties": false,
+            "properties": {
+              "op": {
+                "const": "parse_decimal",
+                "title": "Op",
+                "type": "string"
+              },
+              "column": {
+                "maxLength": 128,
+                "minLength": 1,
+                "title": "Column",
+                "type": "string"
+              },
+              "scale": {
+                "default": 2,
+                "maximum": 12,
+                "minimum": 0,
+                "title": "Scale",
+                "type": "integer"
+              },
+              "decimal_separator": {
+                "default": ".",
+                "enum": [
+                  ".",
+                  ","
+                ],
+                "title": "Decimal Separator",
+                "type": "string"
+              }
+            },
+            "required": [
+              "op",
+              "column"
+            ],
+            "title": "ParseDecimal",
+            "type": "object"
+          },
+          "ParseInteger": {
+            "additionalProperties": false,
+            "properties": {
+              "op": {
+                "const": "parse_integer",
+                "title": "Op",
+                "type": "string"
+              },
+              "column": {
+                "maxLength": 128,
+                "minLength": 1,
+                "title": "Column",
+                "type": "string"
+              }
+            },
+            "required": [
+              "op",
+              "column"
+            ],
+            "title": "ParseInteger",
+            "type": "object"
+          },
+          "PlanResult": {
+            "additionalProperties": false,
+            "properties": {
+              "plan_id": {
+                "format": "uuid",
+                "title": "Plan Id",
+                "type": "string"
+              },
+              "dataset_id": {
+                "format": "uuid",
+                "title": "Dataset Id",
+                "type": "string"
+              },
+              "version_id": {
+                "format": "uuid",
+                "title": "Version Id",
+                "type": "string"
+              },
+              "rules_digest": {
+                "pattern": "^[0-9a-fA-F]{64}$",
+                "title": "Rules Digest",
+                "type": "string"
+              },
+              "engine_version": {
+                "title": "Engine Version",
+                "type": "string"
+              },
+              "configuration": {
+                "$ref": "#/$defs/Configuration"
+              },
+              "preview": {
+                "$ref": "#/$defs/Impact"
+              },
+              "review_required": {
+                "title": "Review Required",
+                "type": "boolean"
+              },
+              "confirmed_by": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Confirmed By"
+              },
+              "confirmed_at": {
+                "anyOf": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Confirmed At"
+              },
+              "review_url": {
+                "title": "Review Url",
+                "type": "string"
+              }
+            },
+            "required": [
+              "plan_id",
+              "dataset_id",
+              "version_id",
+              "rules_digest",
+              "engine_version",
+              "configuration",
+              "preview",
+              "review_required",
+              "confirmed_by",
+              "confirmed_at",
+              "review_url"
+            ],
+            "title": "PlanResult",
+            "type": "object"
+          },
+          "ProfileResult": {
+            "additionalProperties": false,
+            "properties": {
+              "dataset_id": {
+                "format": "uuid",
+                "title": "Dataset Id",
+                "type": "string"
+              },
+              "version_id": {
+                "format": "uuid",
+                "title": "Version Id",
+                "type": "string"
+              },
+              "sample_method": {
+                "const": "first_rows",
+                "title": "Sample Method",
+                "type": "string"
+              },
+              "sample_size": {
+                "title": "Sample Size",
+                "type": "integer"
+              },
+              "source_rows": {
+                "title": "Source Rows",
+                "type": "integer"
+              },
+              "columns": {
+                "items": {
+                  "$ref": "#/$defs/ColumnProfile"
+                },
+                "title": "Columns",
+                "type": "array"
+              },
+              "duplicate_groups": {
+                "title": "Duplicate Groups",
+                "type": "integer"
+              },
+              "duplicate_rows": {
+                "title": "Duplicate Rows",
+                "type": "integer"
+              },
+              "examples": {
+                "items": {
+                  "additionalProperties": {
+                    "anyOf": [
+                      {
+                        "type": "integer"
+                      },
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "type": "object"
+                },
+                "title": "Examples",
+                "type": "array"
+              }
+            },
+            "required": [
+              "dataset_id",
+              "version_id",
+              "sample_method",
+              "sample_size",
+              "source_rows",
+              "columns",
+              "duplicate_groups",
+              "duplicate_rows",
+              "examples"
+            ],
+            "title": "ProfileResult",
+            "type": "object"
+          },
+          "Quality": {
+            "additionalProperties": false,
+            "properties": {
+              "version": {
+                "default": "1",
+                "maxLength": 64,
+                "minLength": 1,
+                "title": "Version",
+                "type": "string"
+              },
+              "max_reviews": {
+                "default": 0,
+                "minimum": 0,
+                "title": "Max Reviews",
+                "type": "integer"
+              },
+              "min_rows": {
+                "default": 1,
+                "minimum": 0,
+                "title": "Min Rows",
+                "type": "integer"
+              },
+              "checks": {
+                "items": {
+                  "$ref": "#/$defs/QualityCheck"
+                },
+                "maxItems": 32,
+                "title": "Checks",
+                "type": "array"
+              }
+            },
+            "title": "Quality",
+            "type": "object"
+          },
+          "QualityCheck": {
+            "additionalProperties": false,
+            "properties": {
+              "check": {
+                "enum": [
+                  "not_null",
+                  "unique",
+                  "regex",
+                  "range"
+                ],
+                "title": "Check",
+                "type": "string"
+              },
+              "columns": {
+                "items": {
+                  "maxLength": 128,
+                  "minLength": 1,
+                  "type": "string"
+                },
+                "maxItems": 32,
+                "minItems": 1,
+                "title": "Columns",
+                "type": "array"
+              },
+              "severity": {
+                "default": "block",
+                "enum": [
+                  "block",
+                  "review"
+                ],
+                "title": "Severity",
+                "type": "string"
+              },
+              "pattern": {
+                "anyOf": [
+                  {
+                    "maxLength": 128,
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Pattern"
+              },
+              "minimum": {
+                "anyOf": [
+                  {
+                    "maxLength": 64,
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Minimum"
+              },
+              "maximum": {
+                "anyOf": [
+                  {
+                    "maxLength": 64,
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Maximum"
+              }
+            },
+            "required": [
+              "check",
+              "columns"
+            ],
+            "title": "QualityCheck",
+            "type": "object"
+          },
+          "Trim": {
+            "additionalProperties": false,
+            "properties": {
+              "op": {
+                "const": "trim",
+                "title": "Op",
+                "type": "string"
+              },
+              "columns": {
+                "items": {
+                  "maxLength": 128,
+                  "minLength": 1,
+                  "type": "string"
+                },
+                "maxItems": 32,
+                "minItems": 1,
+                "title": "Columns",
+                "type": "array"
+              }
+            },
+            "required": [
+              "op",
+              "columns"
+            ],
+            "title": "Trim",
+            "type": "object"
+          }
+        },
+        "additionalProperties": false,
+        "properties": {
+          "job_id": {
+            "format": "uuid",
+            "title": "Job Id",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "queued",
+              "running",
+              "cancel_requested",
+              "succeeded",
+              "rejected",
+              "failed",
+              "cancelled"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "stage": {
+            "title": "Stage",
+            "type": "string"
+          },
+          "operation": {
+            "enum": [
+              "ingest",
+              "profile",
+              "plan",
+              "clean",
+              "export"
+            ],
+            "title": "Operation",
+            "type": "string"
+          },
+          "updated_at": {
+            "title": "Updated At",
+            "type": "number"
+          },
+          "attempt": {
+            "title": "Attempt",
+            "type": "integer"
+          },
+          "trace_id": {
+            "title": "Trace Id",
+            "type": "string"
+          },
+          "result_version_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Result Version Id"
+          },
+          "result": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/IngestResult"
+              },
+              {
+                "$ref": "#/$defs/ProfileResult"
+              },
+              {
+                "$ref": "#/$defs/PlanResult"
+              },
+              {
+                "$ref": "#/$defs/CleanResult"
+              },
+              {
+                "$ref": "#/$defs/ExportOutput"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Result"
+          },
+          "error": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/ErrorOutput"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "job_id",
+          "status",
+          "stage",
+          "operation",
+          "updated_at",
+          "attempt",
+          "trace_id",
+          "result_version_id",
+          "result",
+          "error"
+        ],
+        "title": "JobOutput[Union[IngestResult, ProfileResult, PlanResult, CleanResult, ExportOutput]]",
+        "type": "object"
+      }
+    },
+    {
+      "name": "validate_data",
+      "description": "读取指定质量规则集版本的验收结果。",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "dataset_id": {
+            "format": "uuid",
+            "title": "Dataset Id",
+            "type": "string"
+          },
+          "version_id": {
+            "format": "uuid",
+            "title": "Version Id",
+            "type": "string"
+          },
+          "ruleset_version": {
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Ruleset Version",
+            "type": "string"
+          }
+        },
+        "required": [
+          "dataset_id",
+          "version_id",
+          "ruleset_version"
+        ],
+        "title": "Validate",
+        "type": "object"
+      },
+      "outputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "ruleset_version": {
+            "title": "Ruleset Version",
+            "type": "string"
+          },
+          "passed": {
+            "title": "Passed",
+            "type": "boolean"
+          },
+          "blocking": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "title": "Blocking",
+            "type": "object"
+          },
+          "reviews": {
+            "title": "Reviews",
+            "type": "integer"
+          },
+          "rows": {
+            "title": "Rows",
+            "type": "integer"
+          },
+          "report_url": {
+            "title": "Report Url",
+            "type": "string"
+          },
+          "reviews_url": {
+            "title": "Reviews Url",
+            "type": "string"
+          }
+        },
+        "required": [
+          "ruleset_version",
+          "passed",
+          "blocking",
+          "reviews",
+          "rows",
+          "report_url",
+          "reviews_url"
+        ],
+        "title": "QualityOutput",
+        "type": "object"
+      }
+    },
+    {
+      "name": "export_data",
+      "description": "查询或生成已验收版本的 CSV 下载链接。",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "dataset_id": {
+            "format": "uuid",
+            "title": "Dataset Id",
+            "type": "string"
+          },
+          "version_id": {
+            "format": "uuid",
+            "title": "Version Id",
+            "type": "string"
+          },
+          "format": {
+            "const": "csv",
+            "default": "csv",
+            "title": "Format",
+            "type": "string"
+          }
+        },
+        "required": [
+          "dataset_id",
+          "version_id"
+        ],
+        "title": "Export",
+        "type": "object"
+      },
+      "outputSchema": {
+        "$defs": {
+          "ErrorOutput": {
+            "additionalProperties": false,
+            "properties": {
+              "code": {
+                "title": "Code",
+                "type": "string"
+              },
+              "message": {
+                "title": "Message",
+                "type": "string"
+              },
+              "retryable": {
+                "title": "Retryable",
+                "type": "boolean"
+              },
+              "field": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Field"
+              }
+            },
+            "required": [
+              "code",
+              "message",
+              "retryable",
+              "field"
+            ],
+            "title": "ErrorOutput",
+            "type": "object"
+          },
+          "ExportOutput": {
+            "additionalProperties": false,
+            "properties": {
+              "download_url": {
+                "title": "Download Url",
+                "type": "string"
+              },
+              "report_url": {
+                "title": "Report Url",
+                "type": "string"
+              },
+              "reviews_url": {
+                "title": "Reviews Url",
+                "type": "string"
+              },
+              "link_ttl_seconds": {
+                "title": "Link Ttl Seconds",
+                "type": "integer"
+              }
+            },
+            "required": [
+              "download_url",
+              "report_url",
+              "reviews_url",
+              "link_ttl_seconds"
+            ],
+            "title": "ExportOutput",
+            "type": "object"
+          },
+          "JobOutput_ExportOutput_": {
+            "additionalProperties": false,
+            "properties": {
+              "job_id": {
+                "format": "uuid",
+                "title": "Job Id",
+                "type": "string"
+              },
+              "status": {
+                "enum": [
+                  "queued",
+                  "running",
+                  "cancel_requested",
+                  "succeeded",
+                  "rejected",
+                  "failed",
+                  "cancelled"
+                ],
+                "title": "Status",
+                "type": "string"
+              },
+              "stage": {
+                "title": "Stage",
+                "type": "string"
+              },
+              "operation": {
+                "enum": [
+                  "ingest",
+                  "profile",
+                  "plan",
+                  "clean",
+                  "export"
+                ],
+                "title": "Operation",
+                "type": "string"
+              },
+              "updated_at": {
+                "title": "Updated At",
+                "type": "number"
+              },
+              "attempt": {
+                "title": "Attempt",
+                "type": "integer"
+              },
+              "trace_id": {
+                "title": "Trace Id",
+                "type": "string"
+              },
+              "result_version_id": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Result Version Id"
+              },
+              "result": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/ExportOutput"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "error": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/ErrorOutput"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "job_id",
+              "status",
+              "stage",
+              "operation",
+              "updated_at",
+              "attempt",
+              "trace_id",
+              "result_version_id",
+              "result",
+              "error"
+            ],
+            "title": "JobOutput[ExportOutput]",
+            "type": "object"
+          }
+        },
+        "anyOf": [
+          {
+            "$ref": "#/$defs/ExportOutput"
+          },
+          {
+            "$ref": "#/$defs/JobOutput_ExportOutput_"
+          }
+        ],
+        "type": "object"
+      }
+    }
+  ]
+}

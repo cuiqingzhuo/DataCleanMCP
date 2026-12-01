@@ -1,0 +1,15 @@
+groups:
+  - name: dataclean
+    rules:
+      - alert: DataCleanOutboxStalled
+        expr: dataclean_outbox_oldest_seconds > 120
+        for: 2m
+      - alert: DataCleanQueueWaiting
+        expr: dataclean_queue_oldest_seconds > 300
+        for: 2m
+      - alert: DataCleanLowDisk
+        expr: dataclean_work_disk_free_bytes < 2147483648
+        for: 5m
+      - alert: DataCleanScrapeUnavailable
+        expr: up{job=~"dataclean-.*"} == 0
+        for: 2m

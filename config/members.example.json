@@ -1,0 +1,5 @@
+{
+  "OIDC-subject-for-agent-or-member": {"class/team-a": "member"},
+  "OIDC-subject-for-reviewer": {"class/team-a": "reviewer"},
+  "OIDC-subject-for-another-team": {"other/team-b": "member"}
+}
